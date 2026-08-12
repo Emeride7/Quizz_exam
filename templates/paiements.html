@@ -1,0 +1,120 @@
+<!-- templates/paiements.html -->
+{% extends "base.html" %}
+{% block title %}Paiements{% endblock %}
+{% block page_title %}<i class="fas fa-money-bill-wave me-2" style="color:#3b82f6;"></i>Historique des paiements{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-title">
+        <i class="fas fa-money-bill-wave" style="color:#3b82f6;"></i> Paiements
+        <span class="badge-custom badge-info">{{ paiements|length }}</span>
+    </div>
+    {% if has_perm('rapports_export') %}
+    <a href="{{ url_for('rapport_paiements') }}" class="btn-custom btn-secondary-custom">
+        <i class="fas fa-chart-line"></i> Rapports
+    </a>
+    {% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card" style="padding:20px;">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <div style="width:52px; height:52px; border-radius:14px; background:linear-gradient(135deg,#10b981,#059669); display:flex; align-items:center; justify-content:center; color:white; font-size:1.4rem;">
+                    <i class="fas fa-coins"></i>
+                </div>
+                <div>
+                    <div style="font-size:1.7rem; font-weight:800; color:#1e293b; line-height:1;">{{ "{:,.0f}".format(total) }}</div>
+                    <div style="font-size:0.8rem; color:#94a3b8;">Total collecté (F CFA)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body-custom">
+        <form method="GET" action="{{ url_for('liste_paiements') }}">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-8">
+                    <label class="form-label-custom">
+                        <i class="fas fa-search" style="color:#94a3b8;"></i> Rechercher
+                    </label>
+                    <input type="text" name="recherche" class="form-control-custom"
+                           placeholder="Nom élève, matricule, numéro de reçu..."
+                           value="{{ recherche }}">
+                </div>
+                <div class="col-md-4">
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn-custom btn-primary-custom" style="flex:1;">
+                            <i class="fas fa-search"></i> Rechercher
+                        </button>
+                        <a href="{{ url_for('liste_paiements') }}" class="btn-custom btn-secondary-custom">
+                            <i class="fas fa-xmark"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div style="overflow-x:auto;">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Élève</th>
+                    <th>Classe</th>
+                    <th>Type</th>
+                    <th>Montant</th>
+                    <th>Trim.</th>
+                    <th>Mode</th>
+                    <th>N° Reçu</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in paiements %}
+                <tr>
+                    <td style="color:#94a3b8; font-size:0.82rem; white-space:nowrap;">{{ p.date_paiement }}</td>
+                    <td>
+                        <div style="font-weight:600;">{{ p.nom }} {{ p.prenom }}</div>
+                        <div style="font-size:0.73rem; color:#94a3b8;">{{ p.matricule or '—' }}</div>
+                    </td>
+                    <td><span class="badge-custom badge-info">{{ p.nom_classe }}</span></td>
+                    <td><span class="badge-custom badge-secondary">{{ p.type_frais }}</span></td>
+                    <td style="font-weight:700; color:#10b981; white-space:nowrap;">{{ "{:,.0f}".format(p.montant_paye) }} F</td>
+                    <td>{% if p.trimestre %}<span class="badge-custom badge-secondary">T{{ p.trimestre }}</span>{% else %}—{% endif %}</td>
+                    <td style="font-size:0.82rem;">{{ p.mode_paiement }}</td>
+                    <td style="font-family:monospace; font-size:0.78rem; color:#64748b;">{{ p.recu_numero or '—' }}</td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{{ url_for('voir_eleve', eleve_id=p.eleve_id) }}"
+                               class="btn-custom btn-secondary-custom btn-sm-custom" title="Voir élève">
+                                <i class="fas fa-user"></i>
+                            </a>
+                            <a href="{{ url_for('generer_recu', paiement_id=p.id) }}"
+                               class="btn-custom btn-primary-custom btn-sm-custom" target="_blank" title="Reçu">
+                                <i class="fas fa-print"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9">
+                        <div class="empty-state">
+                            <i class="fas fa-receipt"></i>
+                            <h4>Aucun paiement trouvé</h4>
+                            <p>{% if recherche %}Aucun résultat pour « {{ recherche }} »{% else %}Les paiements apparaîtront ici{% endif %}</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,172 @@
+<!-- templates/ajouter_paiement.html -->
+{% extends "base.html" %}
+{% block title %}Nouveau paiement – {{ eleve.nom }} {{ eleve.prenom }}{% endblock %}
+{% block page_title %}Nouveau paiement{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-title">
+        <i class="fas fa-money-bill-wave" style="color:#10b981;"></i> Enregistrer un paiement
+    </div>
+    <a href="{{ url_for('voir_eleve', eleve_id=eleve.id) }}" class="btn-custom btn-secondary-custom">
+        <i class="fas fa-arrow-left"></i> Retour à la fiche
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div style="background:linear-gradient(135deg,#1a2236 0%,#2d3f5e 100%); border-radius:16px; padding:20px 24px; color:white; margin-bottom:24px; display:flex; align-items:center; gap:20px;">
+            <div style="width:55px; height:55px; border-radius:50%; background:rgba(255,255,255,0.15); display:flex; align-items:center; justify-content:center; font-size:1.3rem; font-weight:700; flex-shrink:0; border:2px solid rgba(255,255,255,0.3);">
+                {{ eleve.nom[0] }}
+            </div>
+            <div>
+                <div style="font-size:1.1rem; font-weight:700;">{{ eleve.nom }} {{ eleve.prenom }}</div>
+                <div style="opacity:0.7; font-size:0.82rem; margin-top:3px;">
+                    <i class="fas fa-chalkboard me-2"></i>{{ eleve.nom_classe }}
+                    <span style="margin:0 10px;">|</span>
+                    <i class="fas fa-id-card me-2"></i>{{ eleve.matricule or '—' }}
+                </div>
+            </div>
+            {% set total_deja_paye = get_total_paye_eleve(eleve.id) %}
+            {% if total_deja_paye > 0 %}
+            <div style="margin-left:auto; background:rgba(16,185,129,0.2); border-radius:10px; padding:10px 16px; text-align:center;">
+                <div style="font-size:0.7rem; opacity:0.75;">Déjà payé</div>
+                <div style="font-weight:700; color:#6ee7b7;">{{ "{:,.0f}".format(total_deja_paye) }} F</div>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if montant_precedent > 0 %}
+        <div style="background:#fef3c7; border:1px solid #fbbf24; border-radius:12px; padding:14px 18px; margin-bottom:20px; display:flex; align-items:center; justify-content:space-between;">
+            <span style="font-size:0.875rem; color:#92400e;">
+                <i class="fas fa-clock-rotate-left me-2" style="color:#f59e0b;"></i>
+                Dernier montant : <strong>{{ "{:,.0f}".format(montant_precedent) }} F</strong>
+            </span>
+            <button type="button" onclick="document.getElementById('montant').value='{{ montant_precedent|int }}'"
+                    class="btn-custom btn-warning-custom btn-sm-custom">
+                <i class="fas fa-copy"></i> Utiliser
+            </button>
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <div class="card-header-custom">
+                <div class="card-header-title">
+                    <i class="fas fa-coins" style="color:#10b981;"></i> Détails du paiement
+                </div>
+            </div>
+            <div class="card-body-custom">
+                <form method="POST" action="{{ url_for('ajouter_paiement', eleve_id=eleve.id) }}"
+                      onsubmit="return confirm('Confirmer l\\'enregistrement de ce paiement ?')">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="form-group-custom">
+                                <label class="form-label-custom required-mark">
+                                    <i class="fas fa-tag" style="color:#3b82f6;"></i> Type de frais
+                                </label>
+                                <select name="type_frais" id="type_frais" class="form-control-custom" required>
+                                    <option value="">-- Sélectionner --</option>
+                                    {% for f in frais %}
+                                    <option value="{{ f.type_frais }}" data-montant="{{ f.montant }}">
+                                        {{ f.type_frais }} — {{ "{:,.0f}".format(f.montant) }} F
+                                    </option>
+                                    {% endfor %}
+                                    <option value="Autre">Autre</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-custom">
+                                <label class="form-label-custom required-mark">
+                                    <i class="fas fa-coins" style="color:#10b981;"></i> Montant (F CFA)
+                                </label>
+                                <input type="number" name="montant" id="montant" class="form-control-custom"
+                                       placeholder="Ex: 25000" min="1" step="1" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-custom">
+                                <label class="form-label-custom required-mark">
+                                    <i class="fas fa-calendar" style="color:#ef4444;"></i> Date de paiement
+                                </label>
+                                <input type="date" name="date_paiement" class="form-control-custom"
+                                       value="{{ today }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-custom">
+                                <label class="form-label-custom">
+                                    <i class="fas fa-layer-group" style="color:#f59e0b;"></i> Trimestre
+                                </label>
+                                <select name="trimestre" class="form-control-custom">
+                                    <option value="">Non concerné</option>
+                                    <option value="1">Trimestre 1</option>
+                                    <option value="2">Trimestre 2</option>
+                                    <option value="3">Trimestre 3</option>
+                                    <option value="4">Trimestre 4</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-custom">
+                                <label class="form-label-custom required-mark">
+                                    <i class="fas fa-wallet" style="color:#8b5cf6;"></i> Mode de paiement
+                                </label>
+                                <select name="mode_paiement" class="form-control-custom" required>
+                                    <option value="Espèces">💵 Espèces</option>
+                                    <option value="Mobile Money">📱 Mobile Money</option>
+                                    <option value="Chèque">🏦 Chèque</option>
+                                    <option value="Virement">⇄ Virement bancaire</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- CORRECTION: reçu non obligatoire -->
+                        <div class="col-md-6">
+                            <div class="form-group-custom">
+                                <label class="form-label-custom">
+                                    <i class="fas fa-receipt" style="color:#94a3b8;"></i> N° Reçu (optionnel)
+                                </label>
+                                <input type="text" name="recu_numero" class="form-control-custom"
+                                       placeholder="Ex: REC2026-001 (laisser vide si absent)">
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-group-custom">
+                                <label class="form-label-custom">
+                                    <i class="fas fa-comment" style="color:#94a3b8;"></i> Commentaire
+                                </label>
+                                <textarea name="commentaire" class="form-control-custom" rows="2"
+                                          placeholder="Note optionnelle..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3 mt-2">
+                        <button type="submit" class="btn-custom btn-success-custom">
+                            <i class="fas fa-check-circle"></i> Enregistrer le paiement
+                        </button>
+                        <a href="{{ url_for('voir_eleve', eleve_id=eleve.id) }}" class="btn-custom btn-secondary-custom">
+                            <i class="fas fa-xmark"></i> Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.getElementById('type_frais').addEventListener('change', function() {
+    const selected = this.options[this.selectedIndex];
+    const montant = selected.getAttribute('data-montant');
+    if (montant && montant !== 'null') {
+        document.getElementById('montant').value = parseInt(montant);
+    }
+});
+</script>
+{% endblock %}
+{% endblock %}

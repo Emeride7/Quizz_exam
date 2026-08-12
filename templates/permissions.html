@@ -1,0 +1,53 @@
+<!-- templates/permissions.html -->
+{% extends "base.html" %}
+{% block title %}Rôles et permissions{% endblock %}
+{% block page_title %}Gestion des rôles et permissions{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-title">
+        <i class="fas fa-user-shield" style="color:#3b82f6;"></i> Rôles et permissions
+    </div>
+</div>
+
+<div class="card">
+    <div style="overflow-x:auto;">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>Utilisateur</th>
+                    <th>Nom complet</th>
+                    <th>Rôle</th>
+                    <th>Configurer</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in utilisateurs %}
+                <tr>
+                    <td style="font-weight:800;">{{ u.nom_utilisateur }}</td>
+                    <td>{{ u.nom_complet }}</td>
+                    <td>
+                        <span class="badge-custom {% if u.role == 'Admin' %}badge-danger{% elif u.role == 'Secrétaire' %}badge-info{% else %}badge-success{% endif %}">
+                            {{ u.role }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('permissions_edit', user_id=u.id) }}" class="btn-custom btn-primary-custom btn-sm-custom">
+                            <i class="fas fa-sliders"></i> Modifier
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:12px; padding:16px 18px; margin-top:16px; display:flex; gap:12px;">
+    <i class="fas fa-circle-info" style="color:#0284c7; margin-top:2px;"></i>
+    <div style="font-size:0.875rem; color:#0c4a6e;">
+        L’administrateur peut activer/désactiver les modules (Dashboard, Classes, Élèves, Paiements, Utilisateurs, Rapports, Paramètres)
+        et définir les actions sensibles (suppression, gestion).
+    </div>
+</div>
+{% endblock %}
