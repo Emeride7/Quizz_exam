@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Ajouter une classe{% endblock %}
+{% block page_title %}Ajouter une classe{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-title">
+        <i class="fas fa-plus" style="color:#10b981;"></i> Nouvelle classe
+    </div>
+    <a href="{{ url_for('liste_classes') }}" class="btn-custom btn-secondary-custom">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header-custom">
+                <div class="card-header-title">
+                    <i class="fas fa-chalkboard" style="color:#3b82f6;"></i>
+                    Informations de la classe
+                </div>
+            </div>
+            <div class="card-body-custom">
+                <form method="POST" action="{{ url_for('ajouter_classe') }}">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom required-mark">
+                            <i class="fas fa-chalkboard" style="color:#3b82f6;"></i>
+                            Nom de la classe
+                        </label>
+                        <input type="text" name="nom_classe" class="form-control-custom"
+                               placeholder="Ex: 6ème A, CP1, Terminale..." required autofocus>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="form-group-custom">
+                                <label class="form-label-custom">
+                                    <i class="fas fa-layer-group" style="color:#f59e0b;"></i>
+                                    Niveau
+                                </label>
+                                <select name="niveau" class="form-control-custom">
+                                    <option value="">-- Sélectionner --</option>
+                                    <option value="Maternelle">Maternelle</option>
+                                    <option value="Primaire">Primaire</option>
+                                    <option value="Collège">Collège</option>
+                                    <option value="Lycée">Lycée</option>
+                                    <option value="Université">Université</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-custom">
+                                <label class="form-label-custom required-mark">
+                                    <i class="fas fa-calendar" style="color:#10b981;"></i>
+                                    Année scolaire
+                                </label>
+                                <input type="text" name="annee_scolaire" class="form-control-custom"
+                                       placeholder="Ex: 2024-2025" required
+                                       value="{{ now().year }}-{{ now().year + 1 }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3 mt-2">
+                        <button type="submit" class="btn-custom btn-success-custom">
+                            <i class="fas fa-floppy-disk"></i> Enregistrer
+                        </button>
+                        <a href="{{ url_for('liste_classes') }}" class="btn-custom btn-secondary-custom">
+                            <i class="fas fa-xmark"></i> Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Importer des élèves{% endblock %}
+{% block page_title %}Import CSV élèves{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-title">
+        <i class="fas fa-file-import" style="color:#10b981;"></i> Import CSV
+    </div>
+    <a href="{{ url_for('liste_eleves') }}" class="btn-custom btn-secondary-custom">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header-custom">
+                <div class="card-header-title">
+                    <i class="fas fa-upload" style="color:#3b82f6;"></i> Importer un fichier CSV
+                </div>
+            </div>
+            <div class="card-body-custom">
+                <form method="POST" action="{{ url_for('import_eleves_csv') }}" enctype="multipart/form-data">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom required-mark">
+                            <i class="fas fa-chalkboard" style="color:#f59e0b;"></i> Classe de destination
+                        </label>
+                        <select name="classe_id" class="form-control-custom" required>
+                            <option value="">-- Sélectionner --</option>
+                            {% for c in classes %}
+                            <option value="{{ c.id }}">{{ c.nom_classe }} ({{ c.annee_scolaire }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group-custom">
+                        <label class="form-label-custom required-mark">
+                            <i class="fas fa-file-csv" style="color:#10b981;"></i> Fichier CSV
+                        </label>
+                        <input type="file" name="fichier_csv" class="form-control-custom"
+                               accept=".csv,.txt" required>
+                        <small style="color:#94a3b8;">Séparateur : point-virgule (;) — Encodage : UTF-8</small>
+                    </div>
+                    <button type="submit" class="btn-custom btn-success-custom">
+                        <i class="fas fa-upload"></i> Importer
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header-custom">
+                <div class="card-header-title">
+                    <i class="fas fa-circle-info" style="color:#3b82f6;"></i> Format du fichier CSV
+                </div>
+            </div>
+            <div class="card-body-custom">
+                <p style="font-size:0.875rem; color:#64748b; margin-bottom:12px;">
+                    La première ligne doit contenir les en-têtes. Colonnes reconnues :
+                </p>
+                <div style="background:#f8fafc; border-radius:10px; padding:14px; font-family:monospace; font-size:0.82rem; color:#374151;">
+                    Nom;Prénom;Date naissance;Matricule;Parent;Téléphone
+                </div>
+                <p style="font-size:0.82rem; color:#94a3b8; margin-top:10px;">
+                    Seuls <strong>Nom</strong> et <strong>Prénom</strong> sont obligatoires. Les autres colonnes sont optionnelles.
+                </p>
+                <div style="background:#f8fafc; border-radius:10px; padding:14px; font-family:monospace; font-size:0.8rem; color:#374151; margin-top:10px;">
+                    Nom;Prénom;Date naissance;Matricule;Parent;Téléphone<br>
+                    KOUADIO;Jean;2012-05-15;EL001;KOUADIO Paul;0102030405<br>
+                    KONE;Aminata;2011-08-22;;KONE Fatou;0702030406
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

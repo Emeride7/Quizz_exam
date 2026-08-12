@@ -1,0 +1,136 @@
+<!-- templates/ajouter_eleve.html -->
+{% extends "base.html" %}
+{% block title %}Ajouter un élève{% endblock %}
+{% block page_title %}Nouvel élève{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-title">
+        <i class="fas fa-user-plus" style="color:#10b981;"></i> Ajouter un élève
+    </div>
+    <a href="{{ url_for('liste_eleves') }}" class="btn-custom btn-secondary-custom">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card">
+            <div class="card-header-custom">
+                <div class="card-header-title">
+                    <i class="fas fa-user-graduate" style="color:#10b981;"></i>
+                    Informations de l'élève
+                </div>
+                <small style="color:#94a3b8;"><i class="fas fa-asterisk" style="color:#ef4444; font-size:0.65rem;"></i> Champs obligatoires</small>
+            </div>
+            <div class="card-body-custom">
+                <form method="POST" action="{{ url_for('ajouter_eleve') }}">
+
+                    <div style="background:#f8fafc; border-radius:12px; padding:20px; margin-bottom:20px;">
+                        <h6 style="color:#374151; font-weight:700; margin-bottom:16px;">
+                            <i class="fas fa-user me-2" style="color:#3b82f6;"></i>Identité
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-group-custom">
+                                    <label class="form-label-custom required-mark">
+                                        <i class="fas fa-user" style="color:#3b82f6;"></i> Nom de famille
+                                    </label>
+                                    <input type="text" name="nom" class="form-control-custom"
+                                           placeholder="Ex: DJIVOESSOUN" required autofocus
+                                           style="text-transform:uppercase;">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group-custom">
+                                    <label class="form-label-custom required-mark">
+                                        <i class="fas fa-user" style="color:#6366f1;"></i> Prénom
+                                    </label>
+                                    <input type="text" name="prenom" class="form-control-custom"
+                                           placeholder="Ex: Eméride" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group-custom">
+                                    <label class="form-label-custom">
+                                        <i class="fas fa-cake-candles" style="color:#ef4444;"></i> Date de naissance
+                                    </label>
+                                    <input type="date" name="date_naissance" class="form-control-custom">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group-custom">
+                                    <label class="form-label-custom required-mark">
+                                        <i class="fas fa-chalkboard" style="color:#f59e0b;"></i> Classe
+                                    </label>
+                                    <select name="classe_id" class="form-control-custom" required>
+                                        <option value="">-- Sélectionner une classe --</option>
+                                        {% for classe in classes %}
+                                        <option value="{{ classe.id }}">{{ classe.nom_classe }} ({{ classe.annee_scolaire }})</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- CORRECTION: pas d'auto-génération du matricule -->
+                            <div class="col-md-6">
+                                <div class="form-group-custom">
+                                    <label class="form-label-custom">
+                                        <i class="fas fa-id-card" style="color:#8b5cf6;"></i> Matricule (optionnel)
+                                    </label>
+                                    <input type="text" name="matricule" class="form-control-custom"
+                                           placeholder="Ex: OE202601 (laisser vide si non utilisé)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background:#f8fafc; border-radius:12px; padding:20px; margin-bottom:20px;">
+                        <h6 style="color:#374151; font-weight:700; margin-bottom:16px;">
+                            <i class="fas fa-address-book me-2" style="color:#10b981;"></i>Parent / Tuteur
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-group-custom">
+                                    <label class="form-label-custom required-mark">
+                                        <i class="fas fa-user-tie" style="color:#e67e22;"></i> Nom du parent
+                                    </label>
+                                    <input type="text" name="nom_parent" class="form-control-custom"
+                                           placeholder="Ex: DJIVOESSOUN Francois" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group-custom">
+                                    <label class="form-label-custom required-mark">
+                                        <i class="fas fa-phone" style="color:#10b981;"></i> Téléphone
+                                    </label>
+                                    <input type="tel" name="telephone_parent" class="form-control-custom"
+                                           placeholder="Ex: 01 48 11 06 25" required>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-group-custom">
+                                    <label class="form-label-custom">
+                                        <i class="fas fa-location-dot" style="color:#ef4444;"></i> Adresse
+                                    </label>
+                                    <input type="text" name="adresse" class="form-control-custom"
+                                           placeholder="Ex: Ekpè, Pk10 ENAFA...">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn-custom btn-success-custom">
+                            <i class="fas fa-floppy-disk"></i> Enregistrer l'élève
+                        </button>
+                        <a href="{{ url_for('liste_eleves') }}" class="btn-custom btn-secondary-custom">
+                            <i class="fas fa-xmark"></i> Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

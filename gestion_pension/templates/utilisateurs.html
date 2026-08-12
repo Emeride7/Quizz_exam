@@ -1,0 +1,123 @@
+<!-- templates/utilisateurs.html -->
+{% extends "base.html" %}
+{% block title %}Utilisateurs{% endblock %}
+{% block page_title %}Gestion des utilisateurs{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-title">
+        <i class="fas fa-users-cog" style="color:#3b82f6;"></i>
+        Utilisateurs
+        <span class="badge-custom badge-info">{{ utilisateurs|length }}/10</span>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        {% if has_perm('utilisateurs_manage') and utilisateurs|length < 10 %}
+        <a href="{{ url_for('ajouter_utilisateur') }}" class="btn-custom btn-success-custom">
+            <i class="fas fa-user-plus"></i> Nouvel utilisateur
+        </a>
+        {% endif %}
+        {% if session.role == 'Admin' %}
+        <a href="{{ url_for('permissions_index') }}" class="btn-custom btn-secondary-custom">
+            <i class="fas fa-user-shield"></i> Permissions
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div style="overflow-x:auto;">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>Utilisateur</th>
+                    <th>Nom complet</th>
+                    <th>Rôle</th>
+                    <th>Email</th>
+                    <th>Date création</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in utilisateurs %}
+                <tr>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <div style="width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,{% if u.role == 'Admin' %}#ef4444,#dc2626{% elif u.role == 'Secrétaire' %}#3b82f6,#2563eb{% else %}#10b981,#059669{% endif %}); display:flex; align-items:center; justify-content:center; color:white; font-size:0.9rem; font-weight:700;">
+                                {{ u.nom_utilisateur[0].upper() }}
+                            </div>
+                            <div>
+                                <div style="font-weight:600;">{{ u.nom_utilisateur }}</div>
+                                {% if u.id == session.user_id %}
+                                <span class="badge-custom" style="background:#dbeafe; color:#1e40af; font-size:0.65rem;">Vous</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ u.nom_complet }}</td>
+                    <td>
+                        <span class="badge-custom {% if u.role == 'Admin' %}badge-danger{% elif u.role == 'Secrétaire' %}badge-info{% else %}badge-success{% endif %}">
+                            {% if u.role == 'Admin' %}<i class="fas fa-shield-halved"></i>
+                            {% elif u.role == 'Secrétaire' %}<i class="fas fa-pen"></i>
+                            {% else %}<i class="fas fa-calculator"></i>{% endif %}
+                            {{ u.role }}
+                        </span>
+                    </td>
+                    <td style="color:#94a3b8; font-size:0.82rem;">{{ u.email or '—' }}</td>
+                    <td style="color:#94a3b8; font-size:0.82rem;">{{ u.date_creation[:10] if u.date_creation else '—' }}</td>
+                    <td>
+                        {% if u.id != session.user_id and has_perm('utilisateurs_manage') %}
+                        <div class="d-flex gap-1">
+                            <button type="button" class="btn-custom btn-warning-custom btn-sm-custom"
+                                    data-bs-toggle="modal" data-bs-target="#resetModal{{ u.id }}" title="Réinitialiser MDP">
+                                <i class="fas fa-key"></i>
+                            </button>
+                            <form action="{{ url_for('supprimer_utilisateur', user_id=u.id) }}" method="post"
+                                  onsubmit="return confirm('Supprimer {{ u.nom_utilisateur }} ? Cette action est irréversible.')">
+                                <button type="submit" class="btn-custom btn-danger-custom btn-sm-custom" title="Supprimer">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                        {% else %}
+                        <span style="color:#94a3b8; font-size:0.82rem;">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                <div class="modal fade" id="resetModal{{ u.id }}" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content" style="border-radius:16px; border:none;">
+                            <div class="modal-header" style="border-bottom:1px solid #f1f5f9; padding:20px 24px;">
+                                <h5 class="modal-title" style="font-weight:700;">
+                                    <i class="fas fa-key me-2" style="color:#f59e0b;"></i>
+                                    Réinitialiser le mot de passe
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <form action="{{ url_for('reset_password', user_id=u.id) }}" method="post">
+                                <div class="modal-body" style="padding:24px;">
+                                    <p style="color:#64748b; font-size:0.875rem; margin-bottom:16px;">
+                                        Définir un nouveau mot de passe pour <strong>{{ u.nom_utilisateur }}</strong>
+                                    </p>
+                                    <div class="form-group-custom">
+                                        <label class="form-label-custom">Nouveau mot de passe</label>
+                                        <input type="password" name="new_password" class="form-control-custom"
+                                               placeholder="Minimum 4 caractères" required minlength="4">
+                                    </div>
+                                </div>
+                                <div class="modal-footer" style="border-top:1px solid #f1f5f9; padding:16px 24px; gap:10px;">
+                                    <button type="button" class="btn-custom btn-secondary-custom" data-bs-dismiss="modal">Annuler</button>
+                                    <button type="submit" class="btn-custom btn-warning-custom">
+                                        <i class="fas fa-floppy-disk"></i> Enregistrer
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Historique{% endblock %}
+{% block page_title %}Historique des actions{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-title">
+        <i class="fas fa-history" style="color:#3b82f6;"></i>
+        Historique
+        <span class="badge-custom badge-secondary">200 dernières actions</span>
+    </div>
+</div>
+
+<div class="card">
+    <div style="overflow-x:auto;">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>Date &amp; Heure</th>
+                    <th>Utilisateur</th>
+                    <th>Action</th>
+                    <th>Détails</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in historique %}
+                <tr>
+                    <td style="white-space:nowrap; color:#94a3b8; font-size:0.82rem;">
+                        <i class="fas fa-clock me-1"></i>{{ h.date_heure }}
+                    </td>
+                    <td>
+                        {% if h.nom_complet %}
+                        <div style="font-weight:600; font-size:0.875rem;">{{ h.nom_complet }}</div>
+                        <div style="font-size:0.72rem; color:#94a3b8;">{{ h.nom_utilisateur }}</div>
+                        {% else %}
+                        <span style="color:#94a3b8;">Système</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge-custom
+                            {% if 'CONNEXION' in h.action %}badge-success
+                            {% elif 'SUPPR' in h.action %}badge-danger
+                            {% elif 'AJOUT' in h.action %}badge-info
+                            {% elif 'MODIF' in h.action %}badge-warning
+                            {% else %}badge-secondary{% endif %}">
+                            {% if 'CONNEXION' in h.action %}<i class="fas fa-right-to-bracket"></i>
+                            {% elif 'DECONNEXION' in h.action %}<i class="fas fa-right-from-bracket"></i>
+                            {% elif 'SUPPR' in h.action %}<i class="fas fa-trash"></i>
+                            {% elif 'AJOUT' in h.action %}<i class="fas fa-plus"></i>
+                            {% elif 'MODIF' in h.action %}<i class="fas fa-pen"></i>
+                            {% elif 'EXPORT' in h.action %}<i class="fas fa-download"></i>
+                            {% elif 'SAUVEGARDE' in h.action %}<i class="fas fa-database"></i>
+                            {% else %}<i class="fas fa-circle"></i>{% endif %}
+                            {{ h.action }}
+                        </span>
+                    </td>
+                    <td style="font-size:0.82rem; color:#475569;">{{ h.details or '–' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4">
+                        <div class="empty-state">
+                            <i class="fas fa-history"></i>
+                            <h4>Aucune action enregistrée</h4>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

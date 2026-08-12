@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Sauvegardes{% endblock %}
+{% block page_title %}Gestion des sauvegardes{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-title">
+        <i class="fas fa-database" style="color:#3b82f6;"></i> Sauvegardes
+    </div>
+    <a href="{{ url_for('effectuer_sauvegarde') }}" class="btn-custom btn-success-custom">
+        <i class="fas fa-floppy-disk"></i> Sauvegarder maintenant
+    </a>
+</div>
+
+<!-- Info -->
+<div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:16px 20px; margin-bottom:20px; display:flex; align-items:center; gap:12px;">
+    <i class="fas fa-circle-info" style="color:#3b82f6; font-size:1.1rem;"></i>
+    <div style="font-size:0.875rem; color:#1e40af;">
+        Les sauvegardes sont stockées dans le dossier <code style="background:#dbeafe; padding:2px 6px; border-radius:4px;">sauvegardes/</code> du projet.
+        Chaque sauvegarde est une copie complète de la base de données.
+    </div>
+</div>
+
+<div class="card">
+    <div style="overflow-x:auto;">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Fichier</th>
+                    <th>Taille</th>
+                    <th>Commentaire</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in sauvegardes %}
+                <tr>
+                    <td style="color:#94a3b8; font-size:0.82rem; white-space:nowrap;">
+                        <i class="fas fa-clock me-2"></i>{{ s.date_sauvegarde }}
+                    </td>
+                    <td>
+                        <span style="font-family:monospace; font-size:0.82rem; background:#f1f5f9; padding:4px 10px; border-radius:6px;">
+                            <i class="fas fa-database me-1" style="color:#3b82f6;"></i>{{ s.nom_fichier }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge-custom badge-secondary">{{ s.taille or 'N/A' }}</span>
+                    </td>
+                    <td style="color:#94a3b8; font-size:0.82rem;">{{ s.commentaire or '–' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4">
+                        <div class="empty-state">
+                            <i class="fas fa-database"></i>
+                            <h4>Aucune sauvegarde</h4>
+                            <p>Cliquez sur "Sauvegarder maintenant" pour créer votre première sauvegarde</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
