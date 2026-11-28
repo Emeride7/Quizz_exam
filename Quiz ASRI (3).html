@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz ASRI</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#667;--bd:#d5d9e0;--ac:#2563eb;--ok:#16a34a;--okb:#dcfce7;--ko:#dc2626;--kob:#fee2e2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12151a;--card:#1b2027;--tx:#e8eaee;--mut:#9aa3b0;--bd:#343b46;--ac:#60a5fa;--okb:#12351f;--kob:#431414;--ok:#4ade80;--ko:#f87171}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12151a;--card:#1b2027;--tx:#e8eaee;--mut:#9aa3b0;--bd:#343b46;--ac:#60a5fa;--okb:#12351f;--kob:#431414;--ok:#4ade80;--ko:#f87171}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:680px;margin:0 auto;padding:16px}
+h1{font-size:1.3rem;margin:8px 0}
+.bar{height:8px;background:var(--bd);border-radius:4px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;margin-top:14px}
+.sec{color:var(--ac);font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.q{font-size:1.1rem;margin:6px 0 14px;white-space:pre-line}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--tx);border:2px solid var(--bd);border-radius:10px;padding:10px 12px;margin:8px 0;font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ac)}
+.opt.ko{background:var(--kob);border-color:var(--ko);color:var(--ko)}
+.opt.ok{background:var(--okb);border-color:var(--ok);color:var(--ok)}
+.row{display:flex;gap:8px}
+input[type=text]{flex:1;min-width:0;padding:10px 12px;font:inherit;border:2px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx)}
+input.ko{background:var(--kob);border-color:var(--ko)}
+input.ok{background:var(--okb);border-color:var(--ok)}
+button.main{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+button.main:disabled{opacity:.4;cursor:not-allowed}
+.fb{min-height:1.5em;margin-top:10px;font-weight:600}
+.fb.ko{color:var(--ko)}.fb.ok{color:var(--ok)}
+.nav{display:flex;justify-content:flex-end;margin-top:14px}
+.end{text-align:center}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ex{display:none;margin-top:10px;padding:10px 12px;border-left:4px solid var(--ac);background:var(--bg);border-radius:6px;font-size:.95rem;white-space:pre-line}
+.table-wrap{overflow-x:auto;margin:12px 0;border-radius:8px;border:1px solid var(--bd)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--bd)}
+th{background:var(--bg);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Quiz de révision ASRI <small style="font-size:.6rem;color:var(--mut)">v6</small></h1>
+<div class="meta"><span id="pos"></span><span id="err"></span></div>
+<div class="bar"><i id="prog"></i></div>
+<div class="card" id="card"></div>
+<p style="text-align:center"><button type="button" id="reset" style="background:var(--card);color:var(--tx);border:2px solid var(--bd);border-radius:10px;padding:8px 14px;font:inherit;font-size:.85rem;cursor:pointer">↺ Recommencer depuis le début</button></p>
+</main>
+<script>
+const Q=[
+{s:"Administration système",q:"L’outil Active Directory de Windows Server est principalement utilisé pour :",o:["Gérer les fichiers et les dossiers","Administrer les utilisateurs, les groupes et les ressources réseau","Surveiller la température des serveurs","Créer des pages web"],a:1},
+{s:"Administration système",q:"Qu’est-ce qu’une machine virtuelle ?",o:["Un ordinateur qui n’existe que dans le Cloud","Un périphérique de stockage externe","Un logiciel qui simule un ordinateur physique","Un serveur web"],a:2},
+{s:"Administration système",q:"Quel protocole résout un nom de domaine en adresse IP ?",o:["HTTP","FTP","DNS","SMTP"],a:2},
+{s:"Administration système",q:"Le « hardening » d’un système a pour but de :",o:["Augmenter la vitesse du système","Mettre à jour le système d’exploitation","Gérer les utilisateurs","Rendre le système plus résistant aux attaques en le sécurisant"],a:3},
+{s:"Administration système",q:"L’acronyme SSH signifie :",o:["Secure Shell","Server Side Hosting","Simple System Hub","Standard Secure Host"],a:0},
+{s:"Administration système",q:"Le système d’exploitation ______ est largement utilisé sur les serveurs pour sa flexibilité et sa sécurité.",t:["linux"]},
+{s:"Administration système",q:"Dans un environnement Windows, la gestion centralisée des utilisateurs est réalisée via l’______.",t:["active directory","ad","annuaire active directory"]},
+{s:"Administration système",q:"L’outil ______ permet de se connecter à un serveur à distance de manière sécurisée.",t:["ssh","openssh","secure shell"]},
+{s:"Administration système",q:"L’acronyme DNS signifie (en anglais) :",t:["domain name system","domain name service"]},
+{s:"Administration système",q:"Une ______ est la copie de fichiers sur un support de stockage secondaire.",t:["sauvegarde","backup","copie de sauvegarde"]},
+{s:"Audit et sécurité",q:"Quel principe est compromis lorsqu’un utilisateur non autorisé accède à une base de données confidentielle ?",o:["Disponibilité","Intégrité","Confidentialité","Traçabilité"],a:2},
+{s:"Audit et sécurité",q:"Le SoD (Segregation of Duties) vise principalement à :",o:["Réduire les coûts de gestion des SI","Diminuer les risques de fraude ou d’erreur","Accélérer les processus métier","Améliorer la performance des applications"],a:1},
+{s:"Audit et sécurité",q:"Dans un PRA, le RPO (Recovery Point Objective) correspond à :",o:["La durée maximale d’interruption tolérée","La quantité maximale de données pouvant être perdue","Le temps nécessaire pour restaurer les systèmes","Le nombre maximal d’utilisateurs impactés"],a:1},
+{s:"Audit et sécurité",q:"Lequel de ces contrôles est détectif ?",o:["Journalisation des accès aux serveurs","Authentification multi-facteurs","Chiffrement des données","Cloisonnement réseau"],a:0},
+{s:"Audit et sécurité",q:"Quel outil est le plus couramment utilisé par un auditeur pour collecter les logs système et applicatifs ?",o:["SIEM","Proxy","IDS","DLP"],a:0},
+{s:"Audit et sécurité",q:"L’audit de conformité vise avant tout à :",o:["Vérifier l’efficacité opérationnelle des processus IT","Vérifier l’alignement aux normes, lois et politiques internes","Identifier les failles logicielles dans le code source","Évaluer les performances des infrastructures"],a:1},
+{s:"Audit et sécurité",q:"Dans la norme ISO/IEC 27001, l’Annexe A contient :",o:["Les principes généraux de gouvernance IT","La liste des contrôles de sécurité recommandés","Les obligations légales en matière de cybersécurité","Le détail des procédures de certification"],a:1},
+{s:"Audit et sécurité",q:"Parmi ces acteurs, lequel doit rester indépendant du processus d’audit ?",o:["Le responsable de l’activité auditée","Le responsable de l’audit interne","Le RSSI","Le DSI"],a:0},
+{s:"Audit et sécurité",q:"Un contrôle compensatoire est :",o:["Mis en place lorsqu’un contrôle préventif ou détectif est insuffisant","Toujours automatisé pour réduire les risques","Identique à un contrôle correctif","Obligatoire dans les normes ISO 27001"],a:0},
+{s:"Audit et sécurité",q:"Dans l’approche risk-based audit, le point de départ de l’audit est :",o:["La cartographie des risques de l’entreprise","Le plan d’action sécurité en cours","Les incidents passés","La documentation technique des systèmes"],a:0},
+{s:"Réseaux (10.20.30.0/24)",q:"Commercial (60 hôtes) : quel préfixe CIDR (ex. /24) ?",t:["/26","26"]},
+{s:"Réseaux (10.20.30.0/24)",q:"Quel est le masque décimal du sous-réseau Commercial ?",t:["255.255.255.192"]},
+{s:"Réseaux (10.20.30.0/24)",q:"Quelle est l’adresse de diffusion du sous-réseau Commercial (10.20.30.0/26) ?",t:["10.20.30.63"]},
+{s:"Réseaux (10.20.30.0/24)",q:"Quelle est l’adresse réseau du sous-réseau Support Technique (28 hôtes, /27), placé juste après le Commercial ?",t:["10.20.30.64"]},
+{s:"Réseaux (10.20.30.0/24)",q:"Quelle est l’adresse de diffusion de la Direction Générale (10 hôtes, /28, réseau 10.20.30.96) ?",t:["10.20.30.111"]},
+{s:"Réseaux (10.20.30.0/24)",q:"Quel est le masque décimal du sous-réseau Ressources Humaines (6 hôtes, /29) ?",t:["255.255.255.248"]},
+{s:"Réseaux (10.20.30.0/24)",q:"Le Commercial croît de 15 % : 60 × 1,15 = 69 hôtes. Un /26 offre 62 adresses utilisables. Le découpage suffit-il ?",o:["Oui, il reste de la marge","Non, il faut un /25 donc une renumérotation","Oui, grâce à l’adresse de diffusion","Non, il faut un /27"],a:1},
+{s:"Cryptographie",q:"Déchiffrez PHVVDJH avec un chiffrement de César de décalage 3 (en majuscules ou minuscules).",t:["message"]},
+{s:"Cryptographie",q:"Quel chiffrement utilise une paire clé publique / clé privée ?",o:["Symétrique","Asymétrique","César","Aucun"],a:1},
+{s:"Cryptographie",q:"Pourquoi le chiffre de César est-il vulnérable à l’analyse de fréquence ?",o:["La clé est trop longue","Chaque lettre est toujours remplacée par la même lettre, donc les fréquences sont conservées","Il utilise une clé publique","Il chiffre par blocs de 128 bits"],a:1},
+{s:"Gestion des risques",q:"Comment calcule-t-on la criticité d’un risque ?",o:["Probabilité + impact","Probabilité × impact","Impact − probabilité","Probabilité ÷ impact"],a:1},
+{s:"Gestion des risques",q:"Quelle option de traitement correspond à souscrire une assurance cyber ?",o:["Réduction","Acceptation","Transfert","Évitement"],a:2},
+{s:"Sécurité web (code PHP)",q:"Le code exécute system(\"nmap -A \".$ip) avec la saisie de l’utilisateur. Quelle faille est présente ?",o:["Injection SQL","XSS stocké","Injection de commandes (OS command injection)","Fixation de session"],a:2},
+{s:"Sécurité web (code PHP)",q:"Quelle fonction PHP sert à échapper un argument passé à une commande shell ?",t:["escapeshellarg","escapeshellarg()"]},
+{s:"Sécurité web (code PHP)",q:"Quelle fonction PHP permet de vérifier qu’une saisie est bien une adresse IP valide ? (nom de la fonction seule)",t:["filter_var","filter_var()"]},
+{s:"Systèmes d’exploitation",q:"Dans le tableau du gestionnaire de tâches, quel processus consomme le plus de CPU (52 %) et de mémoire (2100 Mo) ?",t:["montage_video.exe","montage_video","montage video"],table:`<div class='table-wrap'><table><thead><tr><th>Processus</th><th>CPU (%)</th><th>Mémoire (Mo)</th><th>Disque (Mo/s)</th></tr></thead><tbody><tr><td>chrome.exe</td><td>38</td><td>1450</td><td>2,1</td></tr><tr><td>winword.exe</td><td>4</td><td>180</td><td>0,1</td></tr><tr><td>montage_video.exe</td><td>52</td><td>2100</td><td>15,4</td></tr><tr><td>explorer.exe</td><td>2</td><td>95</td><td>0,0</td></tr></tbody></table></div>`},
+{s:"Systèmes d’exploitation",q:"Quel mécanisme de l’OS répartit le temps du processeur entre les programmes ?",o:["Le formatage","L’ordonnancement (scheduling)","La défragmentation","Le routage"],a:1},
+{s:"Tableur",q:"Quelle formule calcule la moyenne des trois matières en ligne 2 (colonnes B à D) ? Écrivez-la en commençant par =",t:["=moyenne(b2:d2)"]},
+{s:"Tableur",q:"Quelle fonction (nom seul, sans parenthèses) calcule le rang d’une moyenne dans la colonne E ?",t:["rang","rank","rang.eq","rank.eq"]},
+{s:"Tableur",q:"Quelle formule donne la meilleure note en informatique (D2:D6) ? Écrivez-la en commençant par =",t:["=max(d2:d6)"]},
+];
+const M=(s,q,o,a,table)=>({s,q,o,a,table}),T=(s,q,t,table)=>({s,q,t,table});
+Q.push(
+// Administration système
+M("Administration système","Quel est le port par défaut de SSH ?",["21","22","23","80"],1),
+M("Administration système","Quel est le port par défaut de HTTPS ?",["80","25","443","53"],2),
+M("Administration système","Quelle commande Linux modifie les droits d’un fichier ?",["ls","chmod","cd","pwd"],1),
+T("Administration système","Comment s’appelle l’utilisateur disposant de tous les droits sous Linux ?",["root"]),
+M("Administration système","Un hyperviseur de type 1 s’installe :",["Au-dessus d’un OS hôte","Directement sur le matériel (bare metal)","Dans un navigateur","Sur un smartphone"],1),
+M("Administration système","Lequel est un hyperviseur ?",["Wireshark","Nmap","VMware ESXi","Notepad"],2),
+M("Administration système","Le protocole DHCP sert à :",["Résoudre les noms de domaine","Attribuer automatiquement les adresses IP","Chiffrer le trafic","Sauvegarder les fichiers"],1),
+M("Administration système","Quel est le port par défaut du DNS ?",["25","110","53","443"],2),
+T("Administration système","Dans Active Directory, que signifie GPO (en anglais) ?",["group policy object","group policy objects"]),
+M("Administration système","Le principe du moindre privilège consiste à :",["Donner tous les droits aux administrateurs","Donner à chacun uniquement les droits nécessaires à sa tâche","Partager les comptes","Supprimer les mots de passe"],1),
+M("Administration système","La règle de sauvegarde 3-2-1 signifie :",["3 copies, 2 supports différents, 1 copie hors site","3 serveurs, 2 admins, 1 site","3 jours, 2 mois, 1 an","3 clés, 2 mots de passe, 1 token"],0),
+M("Administration système","Une sauvegarde incrémentale copie :",["Tout à chaque fois","Uniquement ce qui a changé depuis la dernière sauvegarde","Uniquement les mots de passe","Rien"],1),
+M("Administration système","Laquelle est une mesure de hardening ?",["Ouvrir tous les ports","Garder les mots de passe par défaut","Désactiver les services inutiles","Installer plus de logiciels"],2),
+M("Administration système","Quel mode d’authentification SSH est plus sûr que le mot de passe ?",["Clé publique / clé privée","Mot de passe court","Aucune authentification","Telnet"],0),
+T("Administration système","Quel protocole transmet tout en clair et doit être remplacé par SSH ?",["telnet"]),
+// Audit
+M("Audit et sécurité","Les trois piliers de la sécurité (CID) sont :",["Contrôle, Identité, Données","Confidentialité, Intégrité, Disponibilité","Chiffrement, Intégrité, Dépôt","Confidentialité, Identification, Détection"],1),
+M("Audit et sécurité","Lequel est un contrôle préventif ?",["Journalisation","Alerte SIEM","Authentification multi-facteurs","Revue des logs"],2),
+M("Audit et sécurité","Lequel est un contrôle correctif ?",["Pare-feu","Restauration depuis une sauvegarde","Caméra de surveillance","Formation"],1),
+M("Audit et sécurité","Dans un test d’intrusion « boîte noire », le testeur :",["Dispose du code source","Dispose de tous les accès administrateur","N’a aucune information préalable sur la cible","Ne fait aucun test"],2),
+M("Audit et sécurité","Quelle est la première phase d’un audit ?",["Rapport final","Cadrage / planification","Suivi des corrections","Exploitation"],1),
+M("Audit et sécurité","Quel livrable présente les constats et les recommandations d’un audit ?",["Le rapport d’audit","Le contrat","La facture","Le planning"],0),
+M("Audit et sécurité","ISO/IEC 27001 porte sur :",["La qualité","L’environnement","Le système de management de la sécurité de l’information (SMSI)","La santé au travail"],2),
+M("Audit et sécurité","Quelle norme traite de la gestion des risques liés à la sécurité de l’information ?",["ISO 27005","ISO 9001","ISO 14001","ISO 45001"],0),
+M("Audit et sécurité","Dans un PRA, le RTO correspond à :",["La quantité maximale de données perdues","La durée maximale d’interruption tolérée","Le nombre d’utilisateurs impactés","Le coût de la reprise"],1),
+T("Audit et sécurité","Que signifie PRA ?",["plan de reprise d’activité","plan de reprise d’activite"]),
+M("Audit et sécurité","Un SIEM sert à :",["Chiffrer les emails","Attribuer des adresses IP","Centraliser et corréler les logs pour détecter les incidents","Compiler du code"],2),
+M("Audit et sécurité","Différence entre IDS et IPS :",["L’IDS détecte, l’IPS détecte et bloque","L’IDS bloque, l’IPS détecte","Aucune","L’IDS chiffre le trafic"],0),
+M("Audit et sécurité","Exemple de séparation des tâches (SoD) :",["Un admin a tous les accès","Celui qui crée un paiement n’est pas celui qui le valide","Un mot de passe partagé","Un développeur déploie seul en production"],1),
+// Réseaux
+T("Réseaux","Combien d’hôtes utilisables dans un /24 ?",["254"]),
+T("Réseaux","Combien d’hôtes utilisables dans un /26 ?",["62"]),
+T("Réseaux","Combien d’hôtes utilisables dans un /27 ?",["30"]),
+M("Réseaux","Pourquoi retire-t-on 2 adresses dans le calcul des hôtes (2ⁿ − 2) ?",["Passerelle et DNS","Adresse réseau et adresse de diffusion","Masque et préfixe","Aucune raison"],1),
+T("Réseaux","Quel est le masque décimal d’un /28 ?",["255.255.255.240"]),
+M("Réseaux","Plage utilisable du Commercial (10.20.30.0/26) :",["10.20.30.0 – 10.20.30.63","10.20.30.1 – 10.20.30.62","10.20.30.1 – 10.20.30.63","10.20.30.2 – 10.20.30.61"],1),
+T("Réseaux","Adresse de diffusion du Support Technique (10.20.30.64/27) ?",["10.20.30.95"]),
+T("Réseaux","Adresse réseau des Ressources Humaines (/29), placées juste après la Direction (10.20.30.96/28) ?",["10.20.30.112"]),
+T("Réseaux","Dernière adresse utilisable des RH (10.20.30.112/29) ?",["10.20.30.118"]),
+M("Réseaux","Quel équipement permet la communication entre sous-réseaux différents ?",["Hub","Switch simple","Routeur","Répéteur"],2),
+M("Réseaux","Un VLAN sert à :",["Chiffrer les données","Segmenter logiquement un réseau de niveau 2","Augmenter le débit Internet","Résoudre les noms"],1),
+M("Réseaux","Pour router entre VLAN avec un seul lien physique (router-on-a-stick), on configure :",["Un hub","Du NAT","Des sous-interfaces 802.1Q sur le routeur","Un proxy"],2),
+M("Réseaux","Quel paramètre une machine utilise-t-elle pour joindre un autre sous-réseau ?",["La passerelle par défaut","Le serveur DNS","Le VLAN ID","Le nom d’hôte"],0),
+M("Réseaux","À quelle couche du modèle OSI travaille un routeur ?",["2 (Liaison)","3 (Réseau)","4 (Transport)","7 (Application)"],1),
+// Risques
+M("Gestion des risques","Un risque combine :",["Pare-feu, antivirus, sauvegarde","Menace, vulnérabilité et actif","Coût et durée","Probabilité seulement"],1),
+M("Gestion des risques","Le risque résiduel est :",["Le risque avant toute mesure","Le risque restant après application des mesures","Un risque nul","Le coût des mesures"],1),
+M("Gestion des risques","Sauvegardes non chiffrées : quelle propriété est menacée en priorité ?",["Confidentialité","Traçabilité","Rapidité","Aucune"],0),
+M("Gestion des risques","Un seul administrateur avec tous les accès. Quelle mesure ?",["Partager son mot de passe","Séparation des tâches et second administrateur","Ne rien changer","Supprimer les logs"],1),
+M("Gestion des risques","Mots de passe partagés entre employés. Quelle mesure ?",["Un mot de passe plus long, partagé","Comptes nominatifs avec MFA","Les noter sur un post-it","Aucune"],1),
+M("Gestion des risques","Évitement du risque, exemple :",["Souscrire une assurance","Accepter le risque","Ne plus stocker les coordonnées bancaires","Chiffrer les sauvegardes"],2),
+T("Gestion des risques","Quelle norme s’applique aux données de cartes bancaires ?",["pci-dss","pci dss","pcidss"]),
+// Crypto
+T("Cryptographie","Chiffrez ABC avec un César de décalage 3.",["def"]),
+T("Cryptographie","Déchiffrez KHOOR (César, décalage 3).",["hello"]),
+T("Cryptographie","Déchiffrez ORJLQ (César, décalage 3).",["login"]),
+T("Cryptographie","Combien de clés utiles possède le chiffre de César (alphabet de 26 lettres) ?",["25","26"]),
+T("Cryptographie","Quelle est la lettre la plus fréquente en français (analyse de fréquence) ?",["e"]),
+M("Cryptographie","AES est un chiffrement :",["Symétrique","Asymétrique","De hachage","Par substitution simple"],0),
+M("Cryptographie","RSA est un chiffrement :",["Symétrique","Asymétrique","De hachage","César"],1),
+M("Cryptographie","SHA-256 est :",["Un chiffrement symétrique","Un chiffrement asymétrique","Une fonction de hachage","Une compression"],2),
+M("Cryptographie","HTTPS repose sur le protocole :",["FTP","TLS","SMTP","DHCP"],1),
+M("Cryptographie","Une signature numérique est créée avec :",["La clé publique du destinataire","Un mot de passe","La clé privée de l’émetteur","Un simple hachage"],2),
+// Web
+M("Sécurité web","Injection de script dans une page vue par d’autres utilisateurs :",["CSRF","XSS","DDoS","Phishing"],1),
+M("Sécurité web","Meilleure protection contre l’injection SQL :",["Cacher le formulaire","Utiliser GET","Requêtes préparées (paramétrées)","Agrandir le champ"],2),
+M("Sécurité web","Un jeton CSRF :",["Est un mot de passe","Vérifie l’origine légitime d’une requête","Est un certificat","Est un cookie publicitaire"],1),
+M("Sécurité web","Comment stocker les mots de passe ?",["En clair","En Base64","MD5 sans sel","Hachés avec bcrypt ou Argon2 et un sel"],3),
+T("Sécurité web","Quel organisme publie le Top 10 des risques applicatifs web ?",["owasp"]),
+M("Sécurité web","Pourquoi masquer les stack traces ?",["Elles ralentissent le serveur","Elles révèlent des informations internes exploitables","Elles sont illégales","Elles coûtent cher"],1),
+M("Sécurité web","Le rate limiting protège surtout contre :",["La force brute et les abus de requêtes","Le XSS","La perte de disque","Le chiffrement faible"],0),
+T("Sécurité web","Quel champ d’un JWT définit sa date d’expiration ?",["exp"]),
+M("Sécurité web","Que faire des clés d’API codées en dur dans l’application mobile ?",["Les publier","Les stocker dans un coffre de secrets, via un backend, et les faire tourner","Les commenter","Les envoyer par SMS"],1),
+M("Sécurité web","Quelles versions de TLS faut-il imposer ?",["TLS 1.0 et 1.1","SSL 3.0","TLS 1.2 et 1.3","Toutes"],2),
+M("Sécurité web","Que permet la saisie « 127.0.0.1; ls » dans le formulaire PHP vulnérable ?",["Rien","Exécuter une commande supplémentaire sur le serveur","Scanner plus vite","Chiffrer la page"],1),
+// OS et architecture
+M("Systèmes d’exploitation","La mémoire virtuelle (swap) :",["Accélère le CPU","Utilise le disque comme extension de la RAM","Augmente la résolution","Chiffre la RAM"],1),
+T("Systèmes d’exploitation","Quel outil Windows affiche CPU, mémoire et disque par processus ?",["gestionnaire des tâches","gestionnaire de tâches","task manager"]),
+M("Systèmes d’exploitation","Un processus est :",["Un fichier","Un programme en cours d’exécution","Un disque","Un câble"],1),
+M("Architecture","Par rapport à un HDD, un SSD est :",["Plus lent","Plus rapide, sans pièces mobiles","Magnétique","Moins cher au Go"],1),
+M("Architecture","Quelle interface de SSD est la plus rapide ?",["NVMe (PCIe / M.2)","IDE","USB 1.1","Disquette"],0),
+M("Architecture","Le GPU sert surtout à :",["Stocker les données","Gérer le réseau","Calcul graphique et parallèle","Alimenter la carte mère"],2),
+M("Architecture","Avant d’ajouter de la RAM, il faut vérifier :",["La couleur des barrettes","Le type (DDR4), la fréquence, la capacité maximale et les slots","La marque du clavier","La taille de l’écran"],1),
+M("Architecture","Pour VM et conteneurs, la configuration B est préférable car :",["Elle est moins chère","Elle a un HDD","Elle a 16 Go de RAM, 8 cœurs et un SSD NVMe","Elle a un GPU intégré"],2,`<div class='table-wrap'><table><thead><tr><th>Élément</th><th>Config A</th><th>Config B</th></tr></thead><tbody><tr><td>Processeur</td><td>4 cœurs, 2,4 GHz</td><td>8 cœurs, 3,2 GHz</td></tr><tr><td>RAM</td><td>8 Go DDR4</td><td>16 Go DDR4</td></tr><tr><td>Stockage</td><td>HDD 1 To (7200 tr/min)</td><td>SSD NVMe 512 Go</td></tr><tr><td>Carte graphique</td><td>Intégrée</td><td>Dédiée 4 Go</td></tr><tr><td>Prix</td><td>450 000 FCFA</td><td>850 000 FCFA</td></tr></tbody></table></div>`),
+// Algo
+M("Algorithmique","Une clé primaire :",["Identifie de façon unique chaque enregistrement","Chiffre la table","Peut être dupliquée","Est toujours un nom"],0),
+M("Algorithmique","Dans la table Emprunt, numAdherent et numLivre sont :",["Des mots de passe","Des clés étrangères","Des index inutiles","Des variables locales"],1,`<div class='table-wrap'><table><thead><tr><th>Table</th><th>Champs</th></tr></thead><tbody><tr><td>Livre</td><td>numLivre (PK), titre, auteur, statut</td></tr><tr><td>Adherent</td><td>numAdherent (PK), nom, prenom</td></tr><tr><td>Emprunt</td><td>id (PK), numAdherent (FK), numLivre (FK), dateEmprunt, dateRetour</td></tr></tbody></table></div>`),
+M("Algorithmique","Pour un prêt de 14 jours commencé le jour J, la date de retour est :",["J + 7","J + 14","J + 30","J"],1),
+M("Algorithmique","Que teste-t-on en premier dans emprunterLivre ?",["La mise à jour du statut","La date de retour","L’existence de l’adhérent et du livre","L’affichage"],2),
+T("Algorithmique","Après un emprunt réussi, le statut du livre devient :",["emprunté","emprunte"]),
+// Tableur
+T("Tableur","Quelle fonction (nom seul) permet de tester une condition et d’imbriquer les mentions ?",["si"]),
+T("Tableur","Quelle fonction (nom seul) compte les cellules égales à « Ajourné » ?",["nb.si","countif"]),
+M("Tableur","Pourquoi écrire $E$2:$E$6 dans la formule RANG ?",["Pour colorer la plage","Pour fixer la plage lors de la recopie vers le bas","Pour trier","Pour cacher"],1),
+T("Tableur","Quel outil colore les cellules selon une règle ?",["mise en forme conditionnelle"]),
+T("Tableur","Moyenne de Diallo (14, 12, 16) ?",["14"]),
+T("Tableur","Mention de Diallo (moyenne 14) ?",["bien"]),
+T("Tableur","Mention de Traoré (6, 7, 9) ?",["ajourné","ajourne"]),
+T("Tableur","Rang de Dupont (moyennes : Ndiaye 15,3 ; Diallo 14 ; Dupont 11,3 ; Martin 9,3 ; Traoré 7,3) ?",["3"]),
+M("Gestion de parc (GLPI)","Dans GLPI, quel élément permet de regrouper des utilisateurs pour faciliter la gestion des droits ?",["Un lieu","Un groupe","Un formulaire","Un ticket"],1),
+M("Gestion de parc (GLPI)","Quel est l’objectif principal de la gestion des incidents ?",["Gérer les stocks de matériel","Rétablir le service le plus rapidement possible","Suivre les demandes de changement","Gérer les contrats de maintenance"],1),
+M("Gestion de projet","Dans un réseau PERT, le chemin critique est :",["Le chemin le plus court en distance","La séquence de tâches qui détermine la durée totale du projet","Le chemin le plus coûteux","La liste des tâches pouvant être retardées"],1),
+M("Gestion de projet","Dans PERT, la marge totale d’une tâche est :",["Le temps maximal dont on peut retarder la tâche sans affecter la fin du projet","Le coût pour accélérer la tâche","Le nombre de ressources nécessaires","La différence entre durée optimiste et pessimiste"],0),
+M("Cloud Computing","Le modèle où l’utilisateur accède simplement à l’application via un navigateur, tout le reste étant géré par le fournisseur, est :",["IaaS","PaaS","SaaS","DaaS"],2),
+M("Cloud Computing","Différence principale entre virtualisation et conteneurs (Docker) :",["Les conteneurs sont plus lourds que les VM","Les VM partagent le noyau de l’hôte, pas les conteneurs","Les conteneurs partagent le noyau de l’OS hôte, pas les VM","Aucune différence"],2),
+M("Sécurité avancée","Quelle phase d’un test d’intrusion collecte des informations sans interagir avec la cible (WHOIS, Google Dorking) ?",["Le scanning","L’exploitation","La reconnaissance passive (OSINT)","L’élévation de privilèges"],2),
+M("Sécurité avancée","Un IDS réseau (NIDS) analyse :",["Les fichiers journaux du système","Le trafic réseau pour détecter des attaques ou comportements anormaux","Le code source","Les accès physiques"],1),
+M("Sécurité web","Le code PHP affiche la sortie de nmap avec echo sans l’échapper. Quelle fonction protège contre le XSS à l’affichage ?",["htmlspecialchars()","escapeshellarg()","md5()","filter_var() seul"],0)
+);
+const EXP=[
+['préfixe CIDR','60 hôtes + 2 (adresse réseau et adresse de diffusion) = 62 adresses minimum.\nPlus petite puissance de 2 ≥ 62 : 64 = 2⁶ → 6 bits pour les hôtes.\nPréfixe = 32 − 6 = /26.'],
+['masque décimal du sous-réseau Commercial','/26 = 26 bits à 1. Les 24 premiers donnent 255.255.255. Il reste 2 bits à 1 dans le dernier octet : 128 + 64 = 192.\nMasque : 255.255.255.192.'],
+['diffusion du sous-réseau Commercial','Un /26 contient 64 adresses. En partant de 10.20.30.0, le bloc va de .0 à .63.\nLa diffusion est toujours la dernière adresse du bloc : 10.20.30.63.'],
+['adresse réseau du sous-réseau Support','Réseau suivant = diffusion précédente + 1 = .63 + 1 = .64.\n(28 hôtes + 2 = 30 → 32 adresses, donc /27.)'],
+['diffusion de la Direction','/28 = 16 adresses. Le bloc commence en .96, donc finit en .96 + 16 − 1 = .111.'],
+['masque décimal du sous-réseau Ressources','6 hôtes + 2 = 8 = 2³ → 3 bits d’hôtes → préfixe /29.\nDernier octet : 5 bits à 1 → 128 + 64 + 32 + 16 + 8 = 248.\nMasque : 255.255.255.248.'],
+['croît de 15','60 × 1,15 = 69 hôtes.\nUn /26 offre 2⁶ − 2 = 62 hôtes utilisables, donc 69 ne tient pas.\nIl faut un /25 (126 hôtes) : renumérotation nécessaire.'],
+['utilisables dans un /24','32 − 24 = 8 bits d’hôtes → 2⁸ − 2 = 254.'],
+['utilisables dans un /26','32 − 26 = 6 bits d’hôtes → 2⁶ − 2 = 62.'],
+['utilisables dans un /27','32 − 27 = 5 bits d’hôtes → 2⁵ − 2 = 30.'],
+['(2ⁿ − 2)','La première adresse du bloc (réseau) et la dernière (diffusion) ne peuvent pas être attribuées à une machine.'],
+['masque décimal d’un /28','28 bits à 1 : 255.255.255 + 4 bits dans le dernier octet = 128 + 64 + 32 + 16 = 240.'],
+['Plage utilisable du Commercial','Le bloc va de .0 à .63. On retire .0 (réseau) et .63 (diffusion) : de .1 à .62.'],
+['diffusion du Support Technique','/27 = 32 adresses. Le bloc commence en .64, donc finit en .64 + 32 − 1 = .95.'],
+['Adresse réseau des Ressources','La Direction occupe .96 à .111 (16 adresses). Le bloc suivant commence à .111 + 1 = .112.'],
+['Dernière adresse utilisable des RH','Bloc /29 = 8 adresses : .112 à .119. La diffusion est .119, donc la dernière utilisable est .118.'],
+['PHVVDJH','On déchiffre en reculant chaque lettre de 3 : P→M, H→E, V→S, V→S, D→A, J→G, H→E.\nRésultat : MESSAGE.'],
+['Chiffrez ABC','On chiffre en avançant de 3 dans l’alphabet : A→D, B→E, C→F.'],
+['KHOOR','On recule de 3 : K→H, H→E, O→L, O→L, R→O. Résultat : HELLO.'],
+['ORJLQ','On recule de 3 : O→L, R→O, J→G, L→I, Q→N. Résultat : LOGIN.'],
+['Combien de clés utiles','Les décalages utiles vont de 1 à 25 (0 et 26 ne changent rien). Il suffit de les tester tous : force brute immédiate.'],
+['lettre la plus fréquente','En français, le E est la lettre la plus courante. La lettre la plus fréquente du texte chiffré correspond sans doute au E, ce qui révèle le décalage.'],
+['moyenne des trois matières','MOYENNE(B2:D2) calcule la moyenne de la plage B2 à D2 (Maths, Physique, Informatique). On la recopie vers le bas avec la poignée de la cellule.'],
+['calcule le rang','La formule est =RANG(E2;$E$2:$E$6;0). Le 0 donne un classement décroissant (meilleure moyenne = rang 1).'],
+['meilleure note en informatique','L’informatique est en colonne D, lignes 2 à 6 : =MAX(D2:D6).'],
+['$E$2:$E$6','Sans les $, la plage se décalerait à chaque ligne recopiée (E3:E7, E4:E8…) et le rang serait faux. Les $ verrouillent la plage.'],
+['compte les cellules','=NB.SI(F2:F6;"Ajourné") compte les cellules de la plage qui valent « Ajourné ».'],
+['imbriquer les mentions','=SI(E2>=16;"Excellent";SI(E2>=14;"Bien";SI(E2>=10;"Passable";"Ajourné"))) : on place un SI dans le « sinon » du précédent, du seuil le plus haut au plus bas.'],
+['Quel outil colore','Accueil → Mise en forme conditionnelle → Nouvelle règle → Utiliser une formule, par exemple =$F2="Ajourné", puis choisir la couleur de fond.'],
+['Moyenne de Diallo','(14 + 12 + 16) / 3 = 42 / 3 = 14.'],
+['Mention de Diallo','Moyenne 14 : ≥ 16 Excellent, ≥ 14 Bien, ≥ 10 Passable, sinon Ajourné. 14 ≥ 14 → Bien.'],
+['Mention de Traoré','(6 + 7 + 9) / 3 = 7,33. C’est inférieur à 10 → Ajourné.'],
+['Rang de Dupont','On classe par moyenne décroissante : Ndiaye 15,3 (1er), Diallo 14 (2e), Dupont 11,3 (3e), Martin 9,3 (4e), Traoré 7,3 (5e).'],
+['consomme le plus de CPU','Lisez la colonne CPU : 52 % pour montage_video.exe, c’est le maximum. Sa mémoire (2100 Mo) est aussi la plus élevée.'],
+['date de retour est','Date de retour = date d’emprunt + durée du prêt (14 jours).'],
+['Que teste-t-on en premier','On vérifie d’abord que l’adhérent et le livre existent, avant de tester la disponibilité et la limite de 3 livres.'],
+['statut du livre devient','Une fois emprunté, le livre n’est plus disponible : son statut passe à « emprunté ».'],
+['calcule-t-on la criticité','Criticité = probabilité × impact. Exemple : 4 × 5 = 20.'],
+['RPO','RPO = quantité de données qu’on accepte de perdre (retour au dernier point de sauvegarde). RTO = durée maximale d’arrêt.']
+];
+Q.forEach(q=>{const f=EXP.find(e=>q.q.includes(e[0]));if(f)q.e=f[1]});
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,"'").replace(/\s+/g,"").replace(/;/g,",").replace(/[-–—]/g,"");
+let i=0,errs=0,tries=0;
+const KEY="quiz_asri_v1";
+function save(){try{localStorage.setItem(KEY,JSON.stringify({i:i,errs:errs}))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.i>0&&s.i<Q.length){i=s.i;errs=s.errs||0}}catch(e){}
+document.getElementById("reset").onclick=()=>{i=0;errs=0;render();window.scrollTo(0,0)};
+const $=id=>document.getElementById(id);
+let cur=null;
+function showEx(){const x=$("ex");if(x&&cur.e){x.innerHTML='<b>Explication :</b>\n'+cur.e;x.style.display='block'}}
+const qs=(s)=>document.querySelectorAll(s);
+function setLock(on){
+  if(cur.o){qs(".opt").forEach(e=>{if(!e.classList.contains("ko")&&!e.classList.contains("ok"))e.disabled=on})}
+  else{const n=$("in");n.disabled=on;$("go").disabled=on}
+}
+function reveal(msg){
+  if(cur.o){qs(".opt").forEach((e,k)=>{e.disabled=true;if(k===cur.a){e.classList.remove("ko");e.classList.add("ok")}});$("fb").textContent=msg}
+  else{const n=$("in");n.value=cur.t[0];n.className="ok";n.disabled=true;$("go").disabled=true;$("fb").textContent=msg+" : "+cur.t[0]}
+  $("fb").className="fb ko";$("choice").style.display="none";$("next").disabled=false;showEx();
+}
+function answer(good,el){
+  if(good){
+    el.classList.remove("ko");el.classList.add("ok");
+    if(cur.o)qs(".opt").forEach(e=>e.disabled=true);else{el.disabled=true;$("go").disabled=true}
+    $("fb").className="fb ok";$("fb").textContent="✓ Correct !";$("choice").style.display="none";$("next").disabled=false;showEx();return;
+  }
+  errs++;tries++;$("err").textContent="Erreurs : "+errs;el.classList.add("ko");
+  if(cur.o)el.disabled=true;
+  if(tries>=3){reveal("✗ Trois essais : voici la bonne réponse");return}
+  $("fb").className="fb ko";$("fb").textContent="✗ Faux (essai "+tries+"/3). Que voulez-vous faire ?";
+  setLock(true);$("choice").style.display="flex";
+}
+function render(){
+  const c=$("card");
+  if(i>=Q.length){
+    $("prog").style.width="100%";$("pos").textContent="Terminé";
+    try{localStorage.removeItem(KEY)}catch(e){}c.innerHTML='<div class="end"><h2>Bravo ! 🎉</h2><p>Questions parcourues : '+Q.length+' · Erreurs : <b>'+errs+'</b></p><button class="main" data-act="restart">Recommencer</button></div>';
+    return;
+  }
+  cur=Q[i];tries=0;save();
+  $("pos").textContent="Question "+(i+1)+" / "+Q.length;
+  $("err").textContent="Erreurs : "+errs;
+  $("prog").style.width=(i/Q.length*100)+"%";
+  let h='<div class="sec">'+cur.s+'</div>'+(cur.table||'')+'<div class="q">'+cur.q+'</div>';
+  if(cur.o){cur.o.forEach((o,k)=>{h+='<button type="button" class="opt" data-act="opt" data-k="'+k+'">'+"abcd"[k]+". "+o+'</button>'})}
+  else{h+='<div class="row"><input type="text" id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Votre réponse"><button type="button" class="main" id="go" data-act="go">Valider</button></div>'}
+  h+='<div class="fb" id="fb"></div><div class="ex" id="ex"></div>';
+  h+='<div class="row" id="choice" style="display:none;margin-top:8px"><button type="button" class="main" data-act="retry">Réessayer</button><button type="button" class="main" style="background:var(--mut)" data-act="skip">Voir la réponse</button></div>';
+  h+='<div class="nav"><button type="button" class="main" id="next" data-act="next" disabled>Suivant →</button></div>';
+  c.innerHTML=h;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  if(!cur.o)$("in").focus();
+}
+$("card").addEventListener("click",e=>{
+  const b=e.target.closest("button");
+  if(!b||b.disabled||!$("card").contains(b))return;
+  const a=b.dataset.act;
+  if(a==="opt")answer(+b.dataset.k===cur.a,b);
+  else if(a==="go"){const n=$("in");if(!n.value.trim())return;answer(cur.t.some(t=>norm(t)===norm(n.value)),n);if(!n.disabled){n.className="ko"}}
+  else if(a==="retry"){$("choice").style.display="none";$("fb").textContent="";setLock(false);if(!cur.o){const n=$("in");n.value="";n.className="";n.focus()}}
+  else if(a==="skip")reveal("Voici la bonne réponse");
+  else if(a==="next"){i++;render();window.scrollTo(0,0)}
+  else if(a==="restart"){i=0;errs=0;render()}
+});
+$("card").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&e.target.id==="in"&&!e.target.disabled){e.preventDefault();$("go").click()}
+});
+function renderOld(){
+  if(i>=Q.length){
+    $("prog").style.width="100%";$("pos").textContent="Terminé";
+    $("card").innerHTML='<div class="end"><h2>Bravo ! 🎉</h2><p>Vous avez répondu juste à toutes les questions.</p><p>Erreurs au total : <b>'+errs+'</b></p><button class="main" onclick="i=0;errs=0;render()">Recommencer</button></div>';
+    return;
+  }
+  const x=Q[i];tries=0;window.cur=x;
+  $("pos").textContent="Question "+(i+1)+" / "+Q.length;
+  $("err").textContent="Erreurs : "+errs;
+  $("prog").style.width=(i/Q.length*100)+"%";
+  let h='<div class="sec">'+x.s+'</div><div class="q">'+x.q+'</div>';
+  if(x.o){
+    x.o.forEach((o,k)=>{h+='<button class="opt" data-k="'+k+'">'+"abcd"[k]+". "+o+'</button>'});
+  }else{
+    h+='<div class="row"><input type="text" id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Votre réponse"><button class="main" id="go">Valider</button></div>';
+  }
+  h+='<div class="fb" id="fb"></div><div class="nav"><button class="main" id="next" disabled>Suivant →</button></div>';
+  $("card").innerHTML=h;
+  if(x.o){
+    document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      if(b.classList.contains("ok"))return;
+      if(+b.dataset.k===x.a){win();b.classList.remove("ko");b.classList.add("ok");document.querySelectorAll(".opt").forEach(e=>e.disabled=true)}
+      else{lose();b.classList.add("ko");b.disabled=true}
+    });
+  }else{
+    const inp=$("in");
+    const check=()=>{
+      if(!inp.value.trim())return;
+      const v=norm(inp.value);
+      if(x.t.some(a=>norm(a)===v)){inp.className="ok";inp.disabled=true;$("go").disabled=true;win()}
+      else{inp.className="ko";lose()}
+    };
+    $("go").onclick=check;
+    inp.addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+    inp.addEventListener("input",()=>{inp.className=""});
+    inp.focus();
+  }
+  $("next").onclick=()=>{i++;render();window.scrollTo(0,0)};
+}
+function win(){$("fb").className="fb ok";$("fb").textContent="✓ Correct !";$("next").disabled=false;$("next").focus()}
+function lose(){errs++;tries++;$("err").textContent="Erreurs : "+errs;const f=$("fb");f.className="fb ko";
+if(tries<3){f.textContent="✗ Faux, réessayez ("+tries+"/3).";return}
+const x=window.cur;
+if(x.o){document.querySelectorAll(".opt").forEach((e,k)=>{e.disabled=true;if(k===x.a)e.classList.add("ok")});f.textContent="✗ Voici la bonne réponse (en vert). Retenez-la, puis continuez."}
+else{const n=$("in");n.disabled=true;$("go").disabled=true;f.textContent="✗ La bonne réponse est : "+x.t[0]+". Retenez-la, puis continuez."}
+$("next").disabled=false}
+render();
+</script>
+</body>
+</html>
